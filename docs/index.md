@@ -258,4 +258,4 @@ Nodemailer is open source software, licensed under the [MIT No Attribution (MIT-
 
 ---
 
-Made with love by [Andris Reinman](https://github.com/andris9). Logo by [Sven Kristjansen](https://www.behance.net/kristjansen).
+Made with love by [Andris Reinman](https://github.com/andris9). Logo by Sven Kristjansen.
