@@ -242,7 +242,16 @@ Disabling validation entirely is possible but leaves the fetch open to intercept
 }
 ```
 
-Nodemailer also drops `Authorization`, `Cookie`, and `Proxy-Authorization` headers if a redirect sends the request to a different host or downgrades it from HTTPS to HTTP, so those credentials are never handed to an unexpected destination.
+Nodemailer also drops every `httpHeaders` entry if a redirect sends the request to a different origin (another scheme, host or port, including an HTTPS to HTTP downgrade), so a credential in any header, not only `Authorization`, is never handed to an unexpected destination. Before v10.6.5 only `Authorization`, `Cookie`, and `Proxy-Authorization` were dropped.
+
+## Fetching URLs from untrusted input
+
+Nodemailer fetches whatever URL the application gives it, including `localhost` and other internal addresses, because fetching attachments from internal services is a common legitimate use. It does not filter destinations, and it follows up to 5 redirects to any host.
+
+If a user can influence an attachment URL, this can be used for server-side request forgery (SSRF): the fetched response ends up in the sent message. Choose one of these:
+
+- Set [`disableUrlAccess: true`](/message/#security-options) to reject every URL, so the send fails with an [`EURLACCESS`](/errors#eurlaccess) error.
+- Fetch the content yourself and pass it as `content` (a Buffer or a stream). Checking only the host of the URL you hand to Nodemailer is not enough, since a redirect can lead anywhere.
 
 ## Embedding images
 
