@@ -10,7 +10,7 @@ Each attachment object supports the following properties:
 
 | Property             | Type                         | Description                                                                                                                                       |
 | -------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `filename`           | `string \| false`            | The filename that will be shown to recipients. Unicode characters are supported. If omitted, the filename is derived from `path`/`href` or auto-generated as `attachment-N.ext`. Set to `false` to omit the filename from the generated headers entirely. |
+| `filename`           | `string \| false`            | The filename that will be shown to recipients. Unicode characters are supported. If omitted, the filename is derived from `path`/`href` or auto-generated as `attachment-N.ext`. Only the path of a URL is used, never its credentials, host or query (since v11.1.0). Set to `false` to omit the filename from the generated headers entirely. |
 | `content`            | `string \| Buffer \| Stream` | The attachment contents. Can be a string, a Buffer, or a Node.js readable stream (`stream.Readable`). A WHATWG `ReadableStream` (such as the `body` returned by `fetch()`) is not accepted directly - convert it with `Readable.fromWeb()` first. |
 | `path`               | `string`                     | A file path, URL, or data URI. File paths are streamed from disk and HTTP(S) URLs are streamed from the network, making this the recommended approach for large files. Data URIs are decoded into memory and limited to 50&nbsp;MB of encoded data. |
 | `href`               | `string`                     | An HTTP or HTTPS URL. Nodemailer will fetch the content from this URL and include it as an attachment.                                            |
@@ -242,13 +242,15 @@ Disabling validation entirely is possible but leaves the fetch open to intercept
 }
 ```
 
-Nodemailer also drops every `httpHeaders` entry if a redirect sends the request to a different origin (another scheme, host or port, including an HTTPS to HTTP downgrade), so a credential in any header, not only `Authorization`, is never handed to an unexpected destination. Before v10.6.5 only `Authorization`, `Cookie`, and `Proxy-Authorization` were dropped.
+Nodemailer sends `httpHeaders` only to the origin (scheme, host and port) of the URL you gave. If a redirect leads to another origin, none of them are sent there, so a credential in any header, not only `Authorization`, is never handed to an unexpected destination. Before v10.6.5 only `Authorization`, `Cookie`, and `Proxy-Authorization` were dropped.
 
 The `tls` settings are used for the original origin only as well. A redirect target at another origin is validated against the default certificate authorities and does not get your client certificate. Before v11.0.1 the settings were used for it too.
 
+A redirect from `https:` to `http:` fails the send with an [`EFETCH`](/errors#efetch) error, because anyone on the network could replace the content. Before v11.1.0 such a redirect was followed.
+
 ## Fetching URLs from untrusted input
 
-Nodemailer fetches whatever URL the application gives it, including `localhost` and other internal addresses, because fetching attachments from internal services is a common legitimate use. It does not filter destinations, and it follows up to 5 redirects to any host.
+Nodemailer fetches whatever URL the application gives it, including `localhost` and other internal addresses, because fetching attachments from internal services is a common legitimate use. It does not filter destinations, and it follows up to 5 redirects to any host (but not from `https:` to `http:`).
 
 If a user can influence an attachment URL, this can be used for server-side request forgery (SSRF): the fetched response ends up in the sent message. Choose one of these:
 
@@ -257,7 +259,9 @@ If a user can influence an attachment URL, this can be used for server-side requ
 
 ### What the built-in HTTP client is for
 
-Nodemailer includes a small HTTP client for loading message content and OAuth2 tokens from URLs your application chose, often from a server on localhost or an internal network. It is not a general purpose HTTP client. If you need cookies, a proxy or other features, fetch the content yourself and pass it as `content`.
+Nodemailer includes a small HTTP client for loading message content and OAuth2 tokens from URLs your application chose, often from a server on localhost or an internal network. It is not a general purpose HTTP client. If you need cookies, a proxy or other features, fetch the content yourself and pass it as `content`. Before v11.1.0 the client kept cookies between redirects, so a URL that sets a cookie and then redirects back to itself no longer works.
+
+The client can be imported as `nodemailer/lib/fetch`, but it is meant for internal use and has the same limits there.
 
 These limits apply to every download and cannot be changed per attachment:
 

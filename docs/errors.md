@@ -502,6 +502,7 @@ An HTTP fetch error occurred when retrieving remote content.
 - HTTP request timeout, or a response larger than 64 MB (see the [limits](/message/attachments#what-the-built-in-http-client-is-for))
 - Invalid status code from server
 - More than 5 redirects, or a redirect pointing at a non-HTTP(S) URL
+- A redirect from `https:` to `http:`, since v11.1.0
 - Any redirect from an OAuth2 token endpoint, since v11.0.2
 - TLS certificate validation failure on an `https:` URL (self-signed, expired, or hostname mismatch)
 
@@ -511,7 +512,7 @@ An HTTP fetch error occurred when retrieving remote content.
 - Ensure the server returns a successful status code
 - For an internal host with a private CA, pin it with the per-attachment [`tls` option](/message/attachments#fetching-over-https) rather than disabling validation
 
-The error carries a `sourceUrl` property naming the URL that failed, which is useful when a message has several remote attachments.
+The error carries a `sourceUrl` property naming the URL that failed, which is useful when a message has several remote attachments. Since v11.1.0 the user name, password and query are left out of it and of the error message, so that credentials and signed URLs do not end up in logs.
 
 ### TLS extension errors
 
