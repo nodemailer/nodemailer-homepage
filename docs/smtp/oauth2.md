@@ -68,7 +68,7 @@ In 3-legged OAuth2 (also known as "3LO"), your application requests permission f
   - **refreshToken** - the refresh token obtained during the user consent flow (required)
   - **accessToken** - a current access token (optional; Nodemailer will automatically generate one if not provided or if it has expired)
   - **expires** - UNIX timestamp (in milliseconds) indicating when the access token expires (optional)
-  - **accessUrl** - a custom token endpoint URL (optional; defaults to Google's OAuth2 token endpoint, `https://accounts.google.com/o/oauth2/token`)
+  - **accessUrl** - a custom token endpoint URL (optional; defaults to Google's OAuth2 token endpoint, `https://accounts.google.com/o/oauth2/token`). It has to answer directly, since v11.0.2 a redirect is an error
   - **timeout** - access token lifetime in seconds (optional; use this as an alternative to _expires_ when you know the token lifetime but not the exact expiration timestamp)
   - **customHeaders** - additional HTTP headers to include in token refresh requests (optional)
   - **customParams** - additional parameters to include in token refresh requests (optional)

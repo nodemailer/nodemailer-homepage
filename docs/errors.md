@@ -499,9 +499,10 @@ An HTTP fetch error occurred when retrieving remote content.
 
 **Common causes:**
 - Network error while fetching URL content
-- HTTP request timeout
+- HTTP request timeout, or a response larger than 64 MB (see the [limits](/message/attachments#what-the-built-in-http-client-is-for))
 - Invalid status code from server
 - More than 5 redirects, or a redirect pointing at a non-HTTP(S) URL
+- Any redirect from an OAuth2 token endpoint, since v11.0.2
 - TLS certificate validation failure on an `https:` URL (self-signed, expired, or hostname mismatch)
 
 **Troubleshooting:**

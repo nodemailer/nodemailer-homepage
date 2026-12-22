@@ -255,6 +255,21 @@ If a user can influence an attachment URL, this can be used for server-side requ
 - Set [`disableUrlAccess: true`](/message/#security-options) to reject every URL, so the send fails with an [`EURLACCESS`](/errors#eurlaccess) error.
 - Fetch the content yourself and pass it as `content` (a Buffer or a stream). Checking only the host of the URL you hand to Nodemailer is not enough, since a redirect can lead anywhere.
 
+### What the built-in HTTP client is for
+
+Nodemailer includes a small HTTP client for loading message content and OAuth2 tokens from URLs your application chose, often from a server on localhost or an internal network. It is not a general purpose HTTP client. If you need cookies, a proxy or other features, fetch the content yourself and pass it as `content`.
+
+These limits apply to every download and cannot be changed per attachment:
+
+| Limit | Value |
+| ----- | ----- |
+| Size of the response, after decompression | 64 MB |
+| Time without any data from the server | 60 seconds |
+| Total time spent waiting for the server, redirects included | 2 minutes |
+| Redirects | 5 |
+
+The time limits do not count the time a slow SMTP server takes to accept the message. Before v11.0.2 they did, so a large attachment could fail with a slow SMTP server. The full list of what the client promises is in the [security policy](https://github.com/nodemailer/nodemailer/blob/master/SECURITY.md).
+
 ## Embedding images
 
 You can embed images directly in the HTML body of your email instead of displaying them as downloadable attachments. To do this, assign a Content-ID (`cid`) to the attachment and reference it in your HTML using the `cid:` URL scheme. For more details and examples, see the [embedded images](./embedded-images) page.
