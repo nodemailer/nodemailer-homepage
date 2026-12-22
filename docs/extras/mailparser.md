@@ -118,7 +118,7 @@ Address fields (`from`, `to`, `cc`, `bcc`, `replyTo`) are returned as address ob
 }
 ```
 
-- **`value`** - Array of individual address objects, each containing `name` and `address` properties. Group addresses will have a `group` array instead of `address`.
+- **`value`** - Array of individual address objects, each containing `name` and `address` properties. Group addresses will have a `group` array instead of `address`. An entry that is [not a valid address](../message/addresses#addresses-that-are-not-valid) has an empty `address` and its text in `name`.
 - **`text`** - Human-readable string formatted for plain text contexts.
 - **`html`** - HTML-formatted string with mailto links, safe for display in web pages.
 
