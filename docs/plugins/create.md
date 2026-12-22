@@ -215,6 +215,12 @@ Registers a function with the signature `fn(inputStream) => outputStream`. The f
 
 Returns an object containing parsed email addresses from the **From**, **Sender**, **Reply-To**, **To**, **Cc**, and **Bcc** headers. Each property is an **array** of objects with `{ name, address }` structure. If a header is not present in the message, that property will be omitted from the result.
 
+### `mail.message.getRefusedAddresses()`
+
+Returns the sender and the recipients that were given but are [not valid addresses](/message/addresses#addresses-that-are-not-valid), as `{ from, to }`. `from` is `false` unless the sender is the problem, and `to` is an array of the original values. None of them is a part of `getEnvelope()`.
+
+A transport does not have to handle these. Nodemailer fails the send or adds them to `info.rejected` itself, after the `stream` plugins have run.
+
 ### `mail.message.encodeHeaderValue(key, value)`
 
 Encodes a header value the way the message encodes it when it is built: address headers (**From**, **Sender**, **To**, **Cc**, **Bcc**, **Reply-To**) are formatted with punycoded domains and encoded names, **Message-ID**, **In-Reply-To** and **References** get their angle brackets, a `Date` object for the **Date** header is formatted, and any other value is MIME encoded when it holds non-ASCII or control characters. Line breaks in the value are replaced with spaces. The key is case insensitive.

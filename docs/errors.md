@@ -261,16 +261,17 @@ The message envelope is invalid. This relates to the MAIL FROM and RCPT TO comma
 
 **Common causes:**
 - No recipients defined (empty `to`, `cc`, and `bcc`)
-- Invalid sender address format
-- Invalid recipient address format
+- The sender is [not a valid address](/message/addresses#addresses-that-are-not-valid)
+- None of the recipients is a valid address
 - All recipients were rejected by the server
 - Server rejected the sender address
 - An internationalized address was rejected by the server despite SMTPUTF8 being used
 
 **Error scenarios:**
 - `No recipients defined` - No valid recipients in the envelope
-- `Invalid sender` - The from address contains invalid characters
-- `Invalid recipient` - A recipient address contains invalid characters
+- `Invalid sender` - The `from` value is not a valid address. The message is not sent
+- `Invalid recipient` - A recipient is not a valid address. Reported in `info.rejectedErrors` while the message goes to the other recipients
+- `Can't send mail - none of the recipients is a valid address` - Recipients were given, but none of them can be used
 - `Can't send mail - all recipients were rejected` - Server rejected every recipient
 - `Mail command failed` - Server rejected the sender address
 - `Recipient command failed` - Server rejected a recipient address
@@ -279,9 +280,9 @@ The message envelope is invalid. This relates to the MAIL FROM and RCPT TO comma
 
 **Troubleshooting:**
 - Ensure at least one recipient is specified
-- Verify email addresses do not contain special characters like `<`, `>`, or newlines
+- Look at the value quoted in the error message. An address must not have text after it, a second address in front of it, or a space in its domain
 - Check server logs for why addresses were rejected
-- For rejected recipients, check the `rejected` and `rejectedErrors` arrays in the error (these are only attached when every recipient was rejected)
+- For rejected recipients, check the `rejected` and `rejectedErrors` arrays in the error (these are only attached when every recipient was rejected). Errors with `command: 'API'` come from Nodemailer, before anything was sent to the server
 
 ```javascript
 try {
@@ -296,7 +297,7 @@ try {
 
 #### EMAXRECIPIENTS
 
-The message has more envelope recipients than `maxRecipients` allows. The check runs after the envelope is built and before the transport is given the message, so nothing is sent.
+The message has more recipients than `maxRecipients` allows. Recipients that are not valid addresses count as well. The check runs after the envelope is built and before the transport is given the message, so nothing is sent.
 
 Recipients are counted across `to`, `cc`, and `bcc` together, after duplicates are removed. The limit defaults to `100000` and can be set per message or on the transporter; `0` removes it. See [maxRecipients](/message/#security-options).
 

@@ -9,7 +9,7 @@ When Nodemailer delivers an email over SMTP, it sends **two distinct layers** of
 1. **Message headers** - the visible metadata that email clients display to recipients (`From:`, `To:`, `Subject:`, etc.).
 2. **SMTP envelope** - the routing instructions (`MAIL FROM`, `RCPT TO`) that mail servers use to deliver the message and handle bounces. These instructions are separate from the headers and are not visible to recipients.
 
-By default, Nodemailer **builds the envelope automatically** by extracting email addresses from the `from`, `to`, `cc`, and `bcc` fields you provide (if `from` is missing, the `replyTo` or `sender` address is used for `MAIL FROM`). For most use cases, this automatic behavior is exactly what you need.
+By default, Nodemailer **builds the envelope automatically** by extracting email addresses from the `from`, `to`, `cc`, and `bcc` fields you provide (if `from` is missing, the `replyTo` or `sender` address is used for `MAIL FROM`; if `from` is given but is not a valid address, the send fails). For most use cases, this automatic behavior is exactly what you need.
 
 However, if you need precise control over the envelope, you can override the defaults with the `envelope` property. Common reasons to do this include:
 
@@ -34,13 +34,15 @@ However, if you need precise control over the envelope, you can override the def
 
 | Field  | Type                 | Description                                                      |
 | ------ | -------------------- | ---------------------------------------------------------------- |
-| `from` | `string`             | The address used for the **`MAIL FROM`** command (the return path where bounces are sent). |
+| `from` | `string \| false`    | The address used for the **`MAIL FROM`** command (the return path where bounces are sent). |
 | `to`   | `string \| string[]` | Address(es) added to the **`RCPT TO`** list (the actual delivery destinations). |
 | `cc`   | `string \| string[]` | _Optional._ These addresses are merged into the `to` list when the envelope is generated. |
 | `bcc`  | `string \| string[]` | _Optional._ These addresses are merged into the `to` list when the envelope is generated. |
 | `requireTLSExtensionEnabled` | `boolean` | _Optional._ If `true`, the `REQUIRETLS` parameter (RFC 8689) is added to `MAIL FROM`. Sending fails with an `EREQUIRETLS` error unless the connection is encrypted **and** the server advertises the `REQUIRETLS` extension. |
 
-Nodemailer accepts any [address format](../message/addresses) it supports: plain email addresses like `user@example.com`, name-address pairs like `Name <address>`, or internationalized addresses with UTF-8 domains.
+Nodemailer accepts any [address format](../message/addresses) it supports: plain email addresses like `user@example.com`, name-address pairs like `Name <address>`, or internationalized addresses with UTF-8 domains. A local username without a domain, such as `root`, works in the envelope as well.
+
+A recipient that is [not a valid address](/message/addresses#addresses-that-are-not-valid) is left out of the envelope and listed in `info.rejected`. A `from` that is not valid fails the send. To send with an empty return path (`MAIL FROM:<>`), as bounce messages do, set `from` to `false` or an empty string.
 
 ### Complete example
 

@@ -47,7 +47,9 @@ For the most reliable approach, pass a plain JavaScript object with `name` and `
 }
 ```
 
-Both properties are optional. If you omit `name`, only the email address is used. If you omit `address`, the entry is ignored.
+`name` is optional. `address` has to be an email address and nothing else: it is not searched for one, so `{ address: "Name <foobar@example.com>" }` is not valid.
+
+When the address comes from a user, use this form. The value can only ever be one recipient, whatever it contains.
 
 ---
 
@@ -87,6 +89,67 @@ const message = {
   ]
 };
 ```
+
+---
+
+## Addresses that are not valid
+
+Since v11, a value has to be an email address **as a whole**. Nodemailer does not look for something that resembles an address inside a value that is not one, as different programs would find different addresses in it.
+
+If a value is not valid:
+
+- **A recipient** is left out, and is listed in `info.rejected` and `info.rejectedErrors`. The message goes to the other recipients.
+- **All recipients**: the send fails with an [`EENVELOPE`](/errors#eenvelope) error.
+- **The sender**: the send fails with an `EENVELOPE` error.
+
+| Not valid                             | Why                                                  |
+| ------------------------------------- | ---------------------------------------------------- |
+| `john@example.com John`               | Text after the address. The name goes in front       |
+| `<john@example.com> John`             | Text after the address                               |
+| `john@example.com <jane@example.net>` | Two different addresses. Quote the name if it is one |
+| `john@example.com@example.net`        | More than one unquoted `@`                           |
+| `"john@example.com"`                  | A quoted string is a name, not an address            |
+| `John <john@exam ple.com>`            | A space inside the domain                            |
+| `john@example.com (work`              | A comment that is never closed                       |
+
+Small mistakes that leave no doubt about the domain are accepted: a name without brackets (`John john@example.com`), a missing `>` at the very end, `;` between recipients, an unquoted comma in a name, or a dot at the end of the domain.
+
+### Checking addresses from user input
+
+If your application only allows certain domains, **parse the value first and check the result**. Do not check the string you were given: a name or a comment may contain any text, including something that looks like an allowed address.
+
+<Tabs groupId="module-system">
+<TabItem value="cjs" label="CommonJS">
+
+```javascript
+const addressparser = require("nodemailer/lib/addressparser");
+
+function getAllowedAddress(input) {
+  const list = addressparser(input, { flatten: true });
+  const address = list.length === 1 ? list[0].address : "";
+  const domain = address.slice(address.lastIndexOf("@") + 1).toLowerCase();
+  return address && domain === "example.com" ? address : null;
+}
+```
+
+</TabItem>
+<TabItem value="esm" label="ESM">
+
+```javascript
+import addressparser from "nodemailer/lib/addressparser";
+
+function getAllowedAddress(input) {
+  const list = addressparser(input, { flatten: true });
+  const address = list.length === 1 ? list[0].address : "";
+  const domain = address.slice(address.lastIndexOf("@") + 1).toLowerCase();
+  return address && domain === "example.com" ? address : null;
+}
+```
+
+</TabItem>
+</Tabs>
+
+Then send to the address this returns, not to the input: `to: { address: allowedAddress }`.
 
 ---
 
@@ -187,3 +250,4 @@ sendEmail().catch(console.error);
 - [List headers](/message/list-headers) - the `List-*` headers that take the same address forms.
 - [Delivery Status Notifications](/message/dsn) - per-recipient delivery reporting.
 - [Error reference](/errors) - what `EENVELOPE` means when an address is refused.
+- [Upgrading to v11](/guides/upgrading-to-v11) - what changed in how addresses are read.

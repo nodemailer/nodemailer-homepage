@@ -181,7 +181,7 @@ The `info` object returned on success contains:
 | `messageId`      | The **Message-ID** header value assigned to the email.                             |
 | `envelope`       | An object containing the [SMTP envelope](./smtp/envelope) addresses (`from` and `to`). |
 | `accepted`       | An array of recipient addresses that the server accepted.                          |
-| `rejected`       | An array of recipient addresses that the server rejected.                          |
+| `rejected`       | An array of recipients that the server rejected, and of recipients that are [not valid addresses](./message/addresses#addresses-that-are-not-valid). |
 | `rejectedErrors` | An array of error objects for each rejected recipient, with details about the rejection reason (only present if at least one recipient was rejected). |
 | `response`       | The final response string received from the SMTP server.                           |
 | `serverMessageId` | The **Message-ID** the server gave the message, when its final reply names one in a known format (Microsoft 365 and Outlook.com, Amazon SES). These servers replace the Message-ID header, so the delivered copy carries this value instead of `messageId`. Not set for other replies. |
@@ -190,10 +190,10 @@ The `info` object returned on success contains:
 | `messageTime`    | Milliseconds spent streaming the message body after the envelope was accepted.      |
 | `messageSize`    | The size of the transferred message in bytes.                                       |
 
-These properties come from the SMTP transport. Other transports return what fits them, so the [stream transport](./transports/stream/) adds `message` and omits the SMTP-specific fields.
+These properties come from the SMTP transport. Other transports return what fits them, so the [stream transport](./transports/stream/) adds `message` and omits the SMTP-specific fields. With every transport, `rejected` and `rejectedErrors` are set when a recipient is not a valid address.
 
 :::info Partial success
-When a message has multiple recipients, it is considered **sent** as long as **at least one** recipient address was accepted by the server. Check the `rejected` array to see which addresses failed.
+When a message has multiple recipients, it is considered **sent** as long as **at least one** recipient is a valid address and was accepted by the server. Check the `rejected` array to see which addresses failed.
 :::
 
 ### Error handling

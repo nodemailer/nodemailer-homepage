@@ -20,6 +20,8 @@ Step-by-step guides for common email sending scenarios.
 
 - **[Node.js permission model](/guides/node-permission-model)** - Run Nodemailer with `node --permission`. Covers the grants each feature needs, how the model differs between Node.js versions, and how to recognize a denied operation.
 
+- **[Upgrading to v11](/guides/upgrading-to-v11)** - Nodemailer 11 is stricter about email addresses and reports the ones it can not use. Covers what is no longer accepted and what to check in your code.
+
 ## See Also
 
 - [Nodemailer](/) - installation, requirements, and a first message.
