@@ -244,6 +244,8 @@ Disabling validation entirely is possible but leaves the fetch open to intercept
 
 Nodemailer also drops every `httpHeaders` entry if a redirect sends the request to a different origin (another scheme, host or port, including an HTTPS to HTTP downgrade), so a credential in any header, not only `Authorization`, is never handed to an unexpected destination. Before v10.6.5 only `Authorization`, `Cookie`, and `Proxy-Authorization` were dropped.
 
+The `tls` settings are used for the original origin only as well. A redirect target at another origin is validated against the default certificate authorities and does not get your client certificate. Before v11.0.1 the settings were used for it too.
+
 ## Fetching URLs from untrusted input
 
 Nodemailer fetches whatever URL the application gives it, including `localhost` and other internal addresses, because fetching attachments from internal services is a common legitimate use. It does not filter destinations, and it follows up to 5 redirects to any host.
