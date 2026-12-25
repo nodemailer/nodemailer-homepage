@@ -39,7 +39,7 @@ precedence**.
 | `privateKey`       | `string \| Buffer` (required)                    | -                  | Your PEM-formatted private key. This must correspond to the public key published in your DNS TXT record.                                                      |
 | `keys`             | `Array< {domainName, keySelector, privateKey} >` | -                  | An array of key objects for signing with multiple keys (useful for key rotation or signing for multiple subdomains). When set, the single-key fields above are ignored. |
 | `hashAlgo`         | `'sha256' \| 'sha1'`                             | `'sha256'`         | The hash algorithm used for the body hash. Use `sha256` unless you have a specific reason to use `sha1`.                                                      |
-| `headerFieldNames` | `string`                                         | RFC 4871 defaults  | A colon-separated list of header field names to include in the signature (for example, `from:to:subject`). By default, Nodemailer signs the standard headers recommended by RFC 4871. |
+| `headerFieldNames` | `string`                                         | RFC 4871 defaults  | A colon-separated list of header field names to include in the signature (for example, `from:to:subject`). By default, Nodemailer signs the standard headers recommended by RFC 4871. A repeated name is [over-signed](#over-signing-headers). |
 | `skipFields`       | `string`                                         | -                  | A colon-separated list of header field names to **exclude** from signing. Use this when your email service provider modifies certain headers after signing (for example, `message-id:date`). |
 | `cacheDir`         | `string \| false`                                | `false`            | A directory path for temporary files when processing large messages. Set to `false` to disable disk caching entirely.                                         |
 | `cacheTreshold`    | `number`                                         | `10485760` (10 MB) | The number of bytes to keep in memory before switching to disk caching. Only applies when `cacheDir` is set to a valid path. The default was 2 MB before Nodemailer 10. |
@@ -196,6 +196,32 @@ const transporter = nodemailer.createTransport({
   },
 });
 ```
+
+### 6. Over-signing headers {#over-signing-headers}
+
+A DKIM signature normally still passes when somebody adds a second `Subject` to a signed message,
+or a `Cc` that was not there. To prevent this, list the header name more than once in
+`headerFieldNames`. The signature then breaks when another header of that name is added
+([RFC 6376, section 8.15](https://www.rfc-editor.org/rfc/rfc6376#section-8.15)).
+
+```javascript
+const transporter = nodemailer.createTransport({
+  host: "smtp.example.com",
+  port: 465,
+  secure: true,
+  dkim: {
+    domainName: "example.com",
+    keySelector: "2017",
+    privateKey: fs.readFileSync("./dkim.pem", "utf8"),
+    headerFieldNames: "From:From:To:To:Cc:Cc:Subject:Subject:Date:Message-ID",
+  },
+});
+```
+
+A repeated name appears in the signature as many times as you list it, or as many times as the
+message has that header, whichever is more. Do not repeat a header that a forwarder or mailing list
+is expected to add. `headerFieldNames` replaces the default list, so include every header you want
+signed. This requires Nodemailer 11.2.0 or later.
 
 ---
 

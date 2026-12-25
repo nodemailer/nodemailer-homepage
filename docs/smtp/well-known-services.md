@@ -78,6 +78,7 @@ The **Secure** column shows whether the preset opens a TLS connection immediatel
 | Gmail              | Gmail / Google Workspace          | smtp.gmail.com                          | 465       | yes    |                     |
 | GmailWorkspace     | Gmail Workspace (SMTP relay)      | smtp-relay.gmail.com                    | 465       | yes    |                     |
 | GMX                | GMX Mail                          | mail.gmx.com                            | 587       | no     |                     |
+| GMX.net            | GMX Mail (Germany)                | mail.gmx.net                            | 587       | no     |                     |
 | Godaddy            | GoDaddy (US)                      | smtpout.secureserver.net                | 25        | no     |                     |
 | GodaddyAsia        | GoDaddy (Asia)                    | smtp.asia.secureserver.net              | 25        | no     |                     |
 | GodaddyEurope      | GoDaddy (Europe)                  | smtp.europe.secureserver.net            | 25        | no     |                     |
@@ -109,7 +110,7 @@ The **Secure** column shows whether the preset opens a TLS connection immediatel
 | QQ                 | QQ Mail                           | smtp.qq.com                             | 465       | yes    |                     |
 | QQex               | QQ Enterprise Mail                | smtp.exmail.qq.com                      | 465       | yes    |                     |
 | Resend             | Resend                            | smtp.resend.com                         | 465       | yes    |                     |
-| Runbox             | Runbox (Norwegian)                | smtp.runbox.com                         | 465       | yes    |                     |
+| Runbox             | Runbox (Norwegian)                | mail.runbox.com                         | 465       | yes    |                     |
 | SendCloud          | SendCloud                         | smtp.sendcloud.net                      | 2525      | no     |                     |
 | SendGrid           | SendGrid                          | smtp.sendgrid.net                       | 587       | no     |                     |
 | SendinBlue         | Brevo (formerly Sendinblue)       | smtp-relay.brevo.com                    | 587       | no     |                     |
