@@ -43,14 +43,22 @@ const transporter = nodemailer.createTransport(
 );
 ```
 
-You can pass any top-level transport option (and `tls.*` sub-options, e.g. `tls.rejectUnauthorized=false`) as a query parameter in the URL; other nested options are ignored:
+Other settings go into the query of the URL. Since v11.3.1, only these parameters are used:
 
-| Parameter        | Example                 | Description                                |
-| ---------------- | ----------------------- | ------------------------------------------ |
-| `pool`           | `pool=true`             | Enable connection pooling                  |
-| `maxConnections` | `maxConnections=5`      | Maximum simultaneous pool connections      |
-| `maxMessages`    | `maxMessages=100`       | Messages per connection before reconnecting|
-| `service`        | `service=gmail`         | Use a well-known service preset            |
+| Group                  | Parameters |
+| ---------------------- | ---------- |
+| Connection             | `service`, `name`, `localAddress`, `proxy`, `lmtp`, `connectionTimeout`, `greetingTimeout`, `socketTimeout`, `socketCloseTimeout`, `dnsTimeout`, `allowInternalNetworkInterfaces` |
+| TLS and authentication | `servername`, `ignoreTLS`, `requireTLS`, `opportunisticTLS`, `authMethod`, `forceAuth` |
+| `tls.*`                | `tls.rejectUnauthorized`, `tls.servername`, `tls.minVersion`, `tls.maxVersion`, `tls.ciphers`, `tls.ca`, `tls.cert`, `tls.key`, `tls.passphrase` and other TLS settings with a plain value |
+| Pooling                | `pool`, `maxConnections`, `maxMessages`, `maxRequeues`, `rateLimit`, `rateDelta`, `idleTimeout` |
+| Logging                | `logger`, `debug`, `transactionLog`, `component` |
+| Messages               | `disableFileAccess`, `disableUrlAccess`, `maxRecipients`, `attachDataUrls` |
+
+Any other option, for example `sendmail`, `streamTransport` or `dkim`, has to be set in the options object. A URL can not select another transport.
+
+A parameter that needs a number is ignored if its value is not one.
+
+If you use the `url` property together with other options, the URL wins when both set the same option, but it can not weaken protections. If the options object turns on `secure`, `requireTLS`, `disableFileAccess` or `disableUrlAccess`, or limits `maxRecipients`, the URL can not undo it. The same goes for everything in `tls` except `tls.servername`.
 
 ### General options
 
