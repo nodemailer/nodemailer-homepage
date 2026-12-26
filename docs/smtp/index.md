@@ -58,7 +58,24 @@ Any other option, for example `sendmail`, `streamTransport` or `dkim`, has to be
 
 A parameter that needs a number is ignored if its value is not one.
 
+Escape special characters in the user name and password with `encodeURIComponent()`. An unescaped `/`, `?` or `#` in a password ends the host early, and Nodemailer would connect to a different server:
+
+```javascript
+const url = `smtp://${encodeURIComponent(user)}:${encodeURIComponent(pass)}@smtp.example.com:587`;
+```
+
+Since v11.4.0:
+
+- `smtp://` with port 465 uses TLS from the start. Add `?secure=false` if the server expects plain text on this port.
+- A URL with only a user name uses the password from `auth` in the options object.
+
 If you use the `url` property together with other options, the URL wins when both set the same option, but it can not weaken protections. If the options object turns on `secure`, `requireTLS`, `disableFileAccess` or `disableUrlAccess`, or limits `maxRecipients`, the URL can not undo it. The same goes for everything in `tls` except `tls.servername`.
+
+### Values and warnings
+
+Since v11.4.0, text in a boolean option is read as a boolean, both in a URL and in the options object, so you can pass values of environment variables as they are. `"true"`, `"yes"`, `"on"` and `"1"` mean `true`, and `"false"`, `"no"`, `"off"` and `"0"` mean `false`. Before, any text counted as `true`. An empty text means that the option is not set.
+
+Nodemailer logs a warning about settings it can not use, for example an unknown `service`, a URL without a host or a misspelled URL parameter. It goes to the configured `logger`. Without one it is printed once per process with `process.emitWarning()`, under the name `NodemailerWarning`. The warnings do not include passwords.
 
 ### General options
 
